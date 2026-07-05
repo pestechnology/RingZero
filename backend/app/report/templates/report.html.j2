@@ -1,0 +1,418 @@
+{#
+  Evidence-package report template. Presentation only — every value here is a deterministic
+  finding decided upstream. Honesty-critical strings are injected from builder.py (the `text`,
+  `integrity`, and worksheet context) so this template holds no honesty-load-bearing prose.
+  The repealed predecessor certificate is deliberately never referenced.
+#}
+<meta charset="utf-8" />
+<title>Evidence Package — {{ case.case_id | dash }}</title>
+<style>
+  @page {
+    size: A4;
+    margin: 20mm 16mm 18mm 16mm;
+    @top-center {
+      content: "APK Threat Analysis Platform — Investigative Triage Package (supports, does not certify)";
+      font-size: 7pt; color: #8a8f98; letter-spacing: .02em;
+    }
+    @bottom-right { content: "Page " counter(page) " of " counter(pages); font-size: 8pt; color: #8a8f98; }
+    @bottom-left  { content: "Case {{ case.case_id | dash }} · UNSIGNED · tamper-evidence only"; font-size: 8pt; color: #8a8f98; }
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+    font-size: 10pt; line-height: 1.45; color: #1c2024; margin: 0;
+  }
+  h1 { font-size: 20pt; margin: 0 0 2mm; letter-spacing: -.01em; }
+  h2 {
+    font-size: 12.5pt; margin: 7mm 0 2mm; padding-bottom: 1mm;
+    border-bottom: 1.5px solid #1c2024; color: #10131a;
+  }
+  h3 { font-size: 10.5pt; margin: 4mm 0 1.5mm; color: #2a2f36; }
+  p { margin: 0 0 2mm; }
+  .muted { color: #6b7280; }
+  .small { font-size: 8.5pt; }
+  .mono { font-family: "SFMono-Regular", "Menlo", "Consolas", monospace; font-size: 8.5pt; word-break: break-all; }
+  section { break-inside: avoid; }
+  .page-break { break-before: page; }
+
+  table { width: 100%; border-collapse: collapse; margin: 1.5mm 0 3mm; }
+  th, td { text-align: left; padding: 1.4mm 2mm; vertical-align: top; font-size: 9pt; }
+  thead th { background: #f1f3f5; border-bottom: 1.5px solid #ced4da; font-size: 8pt; text-transform: uppercase; letter-spacing: .04em; color: #495057; }
+  tbody tr { border-bottom: .5px solid #e9ecef; }
+  tbody tr:nth-child(even) { background: #fafbfc; }
+
+  .kv { display: grid; grid-template-columns: 46mm 1fr; gap: .8mm 3mm; margin: 1mm 0 3mm; }
+  .kv dt { color: #6b7280; font-size: 9pt; }
+  .kv dd { margin: 0; font-size: 9pt; }
+
+  .banner { border-radius: 3px; padding: 3mm 4mm; margin: 2mm 0 3mm; border: 1px solid; }
+  .banner.warn { background: #fff8e6; border-color: #f0c000; color: #6b5200; }
+  .banner.stop { background: #fdecec; border-color: #e03131; color: #8b1a1a; }
+  .banner.info { background: #eef4fd; border-color: #4a86d8; color: #244b7a; }
+  .banner strong { display: block; margin-bottom: 1mm; }
+
+  .prio { border-radius: 4px; padding: 4mm 5mm; margin: 2mm 0 3mm; color: #fff; }
+  .prio .label { font-size: 8.5pt; text-transform: uppercase; letter-spacing: .08em; opacity: .85; }
+  .prio .band { font-size: 18pt; font-weight: 700; letter-spacing: -.01em; }
+  .prio.critical { background: #b02020; }
+  .prio.high     { background: #c85410; }
+  .prio.medium   { background: #b7860b; }
+  .prio.low      { background: #2f6db0; }
+  .prio.inconclusive { background: #495057; }
+
+  .pill { display: inline-block; padding: .3mm 1.8mm; border-radius: 8px; font-size: 7.5pt; font-weight: 600; letter-spacing: .03em; }
+  .pill.ok { background: #e6f4ea; color: #1b6b34; }
+  .pill.gap { background: #fff8e6; color: #8a6d00; }
+  .pill.bad { background: #fdecec; color: #a01818; }
+  .pill.neutral { background: #eef1f4; color: #445; }
+
+  .status-line { font-family: "SFMono-Regular","Menlo",monospace; font-size: 9pt; padding: 2mm 3mm; border-radius: 3px; }
+  .status-line.ok { background: #e6f4ea; color: #14532d; }
+  .status-line.gap { background: #fff8e6; color: #6b5200; }
+  .status-line.bad { background: #fdecec; color: #7a1414; }
+
+  .sig-block { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm 8mm; margin-top: 4mm; }
+  .sig-block .field { border-bottom: 1px solid #495057; min-height: 9mm; padding-top: 6mm; font-size: 8pt; color: #6b7280; }
+  .cert-part { border: 1px solid #ced4da; border-radius: 4px; padding: 4mm; margin: 3mm 0; break-inside: avoid; }
+  .cert-part h3 { margin-top: 0; }
+  .footnote { font-size: 8pt; color: #6b7280; border-top: .5px solid #e9ecef; padding-top: 2mm; margin-top: 3mm; }
+  ul.tight { margin: 1mm 0 3mm; padding-left: 5mm; }
+  ul.tight li { margin-bottom: 1mm; font-size: 9pt; }
+  .why { margin: 1mm 0; padding-left: 4mm; border-left: 2px solid #ced4da; }
+  .why li { font-size: 8.7pt; margin-bottom: .8mm; }
+</style>
+
+{# =============================================================== COVER ===================== #}
+<section>
+  <p class="small muted" style="letter-spacing:.06em;text-transform:uppercase;">Confidential · Investigative Triage · Not a court certificate</p>
+  <h1>APK Threat Analysis &amp; C2-Detection — Evidence Package</h1>
+  <p class="muted">Automated static + controlled-dynamic triage of a seized Android application package. This document collates deterministic findings as investigative leads for a human examiner.</p>
+
+  <dl class="kv">
+    <dt>Case ID</dt><dd class="mono">{{ case.case_id | dash }}</dd>
+    <dt>Sample ID</dt><dd class="mono">{{ case.sample_id | dash }}</dd>
+    <dt>Package</dt><dd class="mono">{{ case.package | dash }}</dd>
+    <dt>Examiner (tool operator)</dt><dd>{{ meta.examiner.name | dash }}{% if meta.examiner.designation %}, {{ meta.examiner.designation }}{% endif %}</dd>
+    <dt>Organisation</dt><dd>{{ meta.examiner.organisation | dash }}</dd>
+    <dt>Generated (UTC)</dt><dd class="mono">{{ times.utc }}</dd>
+    <dt>Generated (IST)</dt><dd class="mono">{{ times.ist }}</dd>
+    <dt>Tool</dt><dd>{{ meta.tool_name }} v{{ meta.tool_version }}</dd>
+    <dt>Rule / schema versions</dt><dd class="mono">{% for k, v in meta.rule_versions.items() %}{{ k }}={{ v }}{% if not loop.last %} · {% endif %}{% endfor %}</dd>
+    <dt>Processing purpose</dt><dd>{{ meta.processing_purpose }}</dd>
+    <dt>Lawful authority</dt><dd>{% if meta.lawful_authority %}{{ meta.lawful_authority }}{% else %}<span class="pill gap">NOT RECORDED — custody GAP</span>{% endif %}</dd>
+  </dl>
+
+  <div class="banner info">
+    <strong>Scope &amp; limitations of this document</strong>
+    {{ text.not_admissibility }}
+  </div>
+</section>
+
+{# ==================================================== EVIDENCE ID + RECONCILIATION ========= #}
+<section>
+  <h2>1 · Evidence identity &amp; integrity reconciliation</h2>
+  <table>
+    <thead><tr><th style="width:24mm">Algorithm</th><th>Value (tool-computed on ingest)</th></tr></thead>
+    <tbody>
+      <tr><td>SHA-256</td><td class="mono">{{ hashes.sha256 | dash }}</td></tr>
+      <tr><td>SHA-1</td><td class="mono">{{ hashes.sha1 | dash }}</td></tr>
+      <tr><td>MD5</td><td class="mono">{{ hashes.md5 | dash }}</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Custody-reconciliation worksheet (intra-tool segment only)</h3>
+  <dl class="kv">
+    <dt>Acquisition method</dt>
+    <dd>{% if acquisition.is_gap %}<span class="pill gap">UNKNOWN — custody GAP</span>{% else %}{{ acquisition.method }}{% endif %}</dd>
+    <dt>Operator-asserted SHA-256</dt>
+    <dd class="mono">{{ meta.asserted_sha256 | dash }}</dd>
+  </dl>
+  <div class="status-line {{ 'ok' if integrity.state == 'consistent' else ('bad' if integrity.state == 'mismatch' else 'gap') }}">
+    {{ integrity.status }}
+  </div>
+  <p class="small muted">{{ text.operator_asserted_disclaimer }}</p>
+</section>
+
+{# ==================================================== TOOL PROCESSING LOG ================== #}
+<section>
+  <h2>2 · Tool Processing Log (intra-tool custody, hash-chained)</h2>
+  <p class="small muted">A tamper-evident record of what the tool did, produced inside the tool. This is intra-tool custody — it is not the physical chain of custody, which begins at lawful seizure outside this system.</p>
+  {% if custody %}
+  <table>
+    <thead><tr><th style="width:8mm">#</th><th style="width:34mm">Timestamp</th><th style="width:24mm">Actor</th><th style="width:22mm">Action</th><th>Detail</th><th style="width:22mm">Event hash</th></tr></thead>
+    <tbody>
+      {% for c in custody %}
+      <tr>
+        <td>{{ c.seq }}</td>
+        <td class="mono">{{ c.ts | dash }}</td>
+        <td>{{ c.actor | dash }}</td>
+        <td>{{ c.action | dash }}</td>
+        <td>{{ c.detail | dash }}</td>
+        <td class="mono" title="{{ c.event_hash }}">{{ c.event_hash[:12] | dash }}{% if c.event_hash %}…{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="banner warn"><strong>No processing-log entries supplied</strong>The hash-chained intra-tool custody log was empty at render time — surfaced as a gap rather than fabricated.</div>
+  {% endif %}
+</section>
+
+{# ==================================================== INVESTIGATIVE PRIORITY =============== #}
+<section>
+  <h2>3 · Investigative priority</h2>
+  <div class="prio {{ priority_class }}">
+    <div class="label">Investigative priority</div>
+    <div class="band">{{ priority }}</div>
+  </div>
+  <p>{{ priority_guidance }}</p>
+  <div class="banner info"><strong>Triage caveat</strong>{{ text.triage_caveat }}</div>
+
+  {% if is_inconclusive %}
+  <div class="banner warn"><strong>Inconclusive — possible evasion</strong>{{ text.dormancy }}</div>
+  {% endif %}
+
+  {% if case.plain_english %}
+  <h3>Plain-language summary</h3>
+  <p>{{ case.plain_english }}</p>
+  <p class="small muted">AI-assisted narration — generated from the deterministic findings in this report; verify against them. This narration appears nowhere inside the §63 worksheet and feeds no score.</p>
+  {% endif %}
+</section>
+
+{# ==================================================== C2 FINDINGS ========================== #}
+<section>
+  <h2>4 · Command-and-control findings (why-breakdown)</h2>
+  {% if candidates %}
+    {% for c in candidates %}
+    <div class="cert-part">
+      <h3>Endpoint: <span class="mono">{{ c.endpoint.key | dash }}</span>
+        <span class="pill neutral">{{ c.endpoint.correlation_class.value }}</span>
+        <span class="pill {{ 'bad' if c.priority.value in ['CRITICAL','HIGH'] else 'neutral' }}">{{ c.priority.value }}</span>
+      </h3>
+      <dl class="kv">
+        <dt>Score (capped, 0–100)</dt><dd>{{ c.score | r1 }}</dd>
+        <dt>Independent lines fired</dt><dd>{% for l in c.lines_fired %}{{ l.value }}{% if not loop.last %}, {% endif %}{% endfor %}{% if not c.lines_fired %}—{% endif %}</dd>
+        <dt>Runtime binding</dt><dd>{{ c.binding.value }}{% if c.binding.value == 'authoritative' %} (pre-encryption SSL_write bound pid/fd/dst/plaintext){% endif %}</dd>
+        {% if c.service %}<dt>Channel / service</dt><dd>{{ c.service }} <span class="small muted">(channel label, not independently a badness signal)</span></dd>{% endif %}
+        {% if c.recovered_endpoint %}<dt>Recovered endpoint</dt><dd class="mono">{{ c.recovered_endpoint }}</dd>{% endif %}
+        {% if c.endpoint.asn %}<dt>ASN</dt><dd>{{ c.endpoint.asn }}{% if c.endpoint.asn_org %} — {{ c.endpoint.asn_org }}{% endif %}{% if c.endpoint.country %} ({{ c.endpoint.country }}){% endif %}</dd>{% endif %}
+        {% if c.endpoint.inconsistency %}<dt>Static↔runtime inconsistency</dt><dd>{{ c.endpoint.inconsistency }}</dd>{% endif %}
+      </dl>
+      {% if c.evidence_degraded %}
+      <div class="banner warn small"><strong>Evidence-degraded — single-class, evasion-consistent</strong>Elevated on one evasion-consistent line (e.g. detect-then-exit). Suspicion, not automatic malice.</div>
+      {% endif %}
+      <h3 class="small">Signal breakdown</h3>
+      <table>
+        <thead><tr><th>Signal</th><th style="width:24mm">Line</th><th style="width:16mm">Weight</th><th style="width:20mm">Contribution</th><th>Evidence</th></tr></thead>
+        <tbody>
+          {% for s in c.signals %}
+          <tr><td>{{ s.name }}</td><td>{{ s.line.value }}</td><td>{{ s.weight | r1 }}</td><td>{{ s.contribution | r1 }}{% if s.capped %} <span class="pill neutral">capped</span>{% endif %}</td><td>{{ s.evidence | dash }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endfor %}
+  {% else %}
+    <p class="muted">No C2 candidate endpoints were surfaced in this run. Given the single-shot analysis window this is a non-detection, not a finding of safety (see coverage &amp; dormancy).</p>
+  {% endif %}
+
+  <div class="banner info small"><strong>How to read the score</strong>{{ benchmark_note }}<br/>{{ text.benchmark_ci }}</div>
+</section>
+
+{# ==================================================== STATIC ================================ #}
+{% if static %}
+<section>
+  <h2>5 · Static analysis</h2>
+  <dl class="kv">
+    <dt>Package</dt><dd class="mono">{{ static.package | dash }}</dd>
+    <dt>App label</dt><dd>{{ static.app_label | dash }}</dd>
+    <dt>Version</dt><dd>{{ static.version_name | dash }}{% if static.version_code %} ({{ static.version_code }}){% endif %}</dd>
+    <dt>SDK (min / target)</dt><dd>{{ static.min_sdk | dash }} / {{ static.target_sdk | dash }}</dd>
+    <dt>Usable plaintext IOC yield</dt><dd>{{ static.static_extraction_yield }}{% if static.static_extraction_yield == 0 %} <span class="pill gap">empty — cannot corroborate the dynamic side</span>{% endif %}</dd>
+    <dt>Packer / obfuscation score</dt><dd>{{ static.packer_score }}/100{% if static.packer_names %} ({{ static.packer_names | join(', ') }}){% endif %}</dd>
+    <dt>Must run dynamically</dt><dd>{{ 'yes' if static.must_run_dynamically else 'no' }}</dd>
+    <dt>Native ABIs</dt><dd>{{ static.native_abis | join(', ') | dash }}{% if static.abi_supported is false %} <span class="pill gap">sandbox ABI mismatch</span>{% endif %}</dd>
+    <dt>Signing cert</dt><dd class="small">{{ static.cert.subject | dash }} · sha256 <span class="mono">{{ static.cert.sha256[:24] | dash }}</span>{% if static.cert.is_debug %} <span class="pill gap">DEBUG key</span>{% endif %}<br/><span class="muted">self-signed is informational only — all Android apps are self-signed.</span></dd>
+  </dl>
+
+  {% if static.dangerous_combos %}
+  <h3>Dangerous permission combinations</h3>
+  <ul class="tight">{% for d in static.dangerous_combos %}<li>{{ d }}</li>{% endfor %}</ul>
+  {% endif %}
+
+  {% if static.iocs %}
+  <h3>Extracted indicators (deterministic regex/extraction)</h3>
+  <table>
+    <thead><tr><th style="width:22mm">Type</th><th>Value</th><th style="width:44mm">Provenance</th></tr></thead>
+    <tbody>
+      {% for ioc in static.iocs %}
+      <tr><td>{{ ioc.type }}</td><td class="mono">{{ ioc.value }}{% if ioc.decoded_from %} <span class="small muted">(decoded from {{ ioc.decoded_from }})</span>{% endif %}</td><td class="small">{{ ioc.provenance | dash }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+  {% if static.notes %}<p class="small muted">Notes: {{ static.notes | join('; ') }}</p>{% endif %}
+</section>
+{% endif %}
+
+{# ==================================================== NETWORK =============================== #}
+{% if network %}
+<section>
+  <h2>6 · Network observations</h2>
+  {% if network.http %}
+  <h3>HTTP requests</h3>
+  <table>
+    <thead><tr><th style="width:14mm">Method</th><th>Host</th><th>URI</th><th style="width:30mm">User-Agent</th></tr></thead>
+    <tbody>
+      {% for h in network.http %}
+      <tr><td>{{ h.get('method','—') }}</td><td class="mono">{{ h.get('host','—') }}</td><td class="mono">{{ h.get('uri','—') }}</td><td class="small">{{ h.get('user_agent','—') }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+  {% if network.dns %}
+  <h3>DNS</h3>
+  <table>
+    <thead><tr><th>Query</th><th>Answers</th></tr></thead>
+    <tbody>{% for d in network.dns %}<tr><td class="mono">{{ d.get('qname','—') }}</td><td class="mono small">{{ d.get('answers', []) | join(', ') | dash }}</td></tr>{% endfor %}</tbody>
+  </table>
+  {% endif %}
+
+  <h3>Beaconing</h3>
+  {% if beacons %}
+  <table>
+    <thead><tr><th>Destination</th><th style="width:14mm">Port</th><th style="width:14mm">Count</th><th style="width:26mm">Mean interval</th><th style="width:16mm">Jitter</th><th>Assessment</th></tr></thead>
+    <tbody>
+      {% for b in beacons %}
+      <tr>
+        <td class="mono">{{ b.dst_ip }}</td><td>{{ b.dst_port }}</td><td>{{ b.count }}</td>
+        <td>{% if b.interval_mean_s is not none %}{{ b.interval_mean_s | r1 }}s{% else %}—{% endif %}</td>
+        <td>{% if b.jitter is not none %}{{ b.jitter | r1 }}{% else %}—{% endif %}</td>
+        <td class="small">{% if b.periodicity_inconclusive %}<span class="pill gap">periodicity inconclusive (&lt;4 samples)</span>{% elif b.regular %}regular / metronomic{% else %}irregular{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="small muted">Beaconing is computed when present; it is a supporting signal, not a headline.</p>
+  {% else %}
+  <p class="muted small">No beaconing computed (fewer than the minimum samples, or no repeated connections observed).</p>
+  {% endif %}
+</section>
+{% endif %}
+
+{# ==================================================== COVERAGE / DORMANCY ================== #}
+<section>
+  <h2>7 · Coverage &amp; dormancy</h2>
+  {% if coverage %}
+  <dl class="kv">
+    <dt>Coverage adequate?</dt><dd>{% if coverage.adequate %}<span class="pill ok">adequate</span>{% else %}<span class="pill gap">LOW — run did not exercise the app</span>{% endif %}</dd>
+    <dt>Activities exercised</dt><dd>{{ coverage.activities_exercised }}</dd>
+    <dt>Sensitive APIs reached</dt><dd>{{ coverage.sensitive_apis_reached }}</dd>
+    <dt>Emulator-detection fired?</dt><dd>{{ 'yes — evasion-consistent' if coverage.emulator_detection_fired else 'no' }}</dd>
+    <dt>Note</dt><dd>{{ coverage.note | dash }}</dd>
+  </dl>
+  {% else %}
+  <p class="muted">No coverage telemetry available (no dynamic run, or PCAP-ingest path).</p>
+  {% endif %}
+  <div class="banner warn"><strong>Absence ≠ benign</strong>{{ text.dormancy }}</div>
+  {% if score and score.degradations %}
+  <h3>Recorded degradations (tool-failure vs malware-dormancy)</h3>
+  <ul class="tight">{% for d in score.degradations %}<li>{{ d }}</li>{% endfor %}</ul>
+  {% endif %}
+</section>
+
+{# ==================================================== MITRE ================================= #}
+<section>
+  <h2>8 · MITRE ATT&amp;CK (Mobile) mapping</h2>
+  {% if mitre %}
+  <table>
+    <thead><tr><th style="width:22mm">Technique</th><th>Name</th><th style="width:34mm">Tactic</th><th>Triggering evidence</th></tr></thead>
+    <tbody>
+      {% for m in mitre %}
+      <tr><td class="mono">{{ m.id }}</td><td>{{ m.name }}</td><td>{{ m.tactic | dash }}</td><td class="small">{{ m.evidence | join('; ') | dash }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">No techniques mapped in this run.</p>
+  {% endif %}
+</section>
+
+{# ==================================================== LIMITATIONS ========================== #}
+<section>
+  <h2>9 · Confidence, limitations &amp; known coverage gaps</h2>
+  <ul class="tight">
+    <li>Single-shot dynamic analysis can miss gated, evasive, native-pinned, or wrong-ABI behaviour — a non-detection is INCONCLUSIVE, not a finding of safety.</li>
+    <li>Reputation / ASN enrichment abstains when offline or without a feed; "endpoint never seen" is neutral, not incriminating.</li>
+    <li>Scoring is deterministic and conjunctive with per-signal caps; ≥2 independent lines is necessary, not automatically sufficient.</li>
+    <li>Demo-tier build: single-operator trust model, self-signed certificate, deferred hardened runtime (per-case DEK/KEK, PAdES/RFC3161) — see roadmap.</li>
+    <li>{{ text.not_admissibility }}</li>
+  </ul>
+  <div class="banner info small"><strong>Data-protection note</strong>{{ text.dpdp }}</div>
+</section>
+
+{# ==================================================== §63 WORKSHEET ======================== #}
+<section class="page-break">
+  <h2>10 · BSA 2023 §63 worksheet — pre-filled, UNSIGNED</h2>
+  <div class="banner stop"><strong>{{ text.not_valid_banner }}</strong>This worksheet reproduces the amended-2024 §63(4)(c) two-part schedule. The tool has pre-filled the objective, machine-derived fields only. It cannot self-certify; the signature blocks are intentionally blank.</div>
+
+  <div class="cert-part">
+    <h3>Part A — Certificate of the person in charge of the device</h3>
+    <dl class="kv">
+      <dt>Device — make / model</dt><dd>{{ meta.device.make_model | dash }}</dd>
+      <dt>Device — identifier</dt><dd class="mono">{{ meta.device.identifier | dash }}</dd>
+      <dt>Device — description</dt><dd>{{ meta.device.description | dash }}</dd>
+      <dt>Produced from (source)</dt><dd>{{ worksheet.produced_from }}</dd>
+      <dt>Manner of production</dt><dd>Electronic record produced by automated forensic analysis software during regular use of the examination system.</dd>
+      <dt>Person in charge</dt><dd>{{ meta.person_in_charge | dash }}</dd>
+    </dl>
+    <div class="sig-block">
+      <div class="field">Signature</div>
+      <div class="field">Name &amp; designation</div>
+      <div class="field">Date &amp; place</div>
+      <div class="field">Time (IST)</div>
+    </div>
+  </div>
+
+  <div class="cert-part">
+    <h3>Part B — Certificate of the expert</h3>
+    <dl class="kv">
+      <dt>Electronic record</dt><dd>{{ worksheet.produced_from }}</dd>
+      <dt>Hash value — SHA-256</dt><dd class="mono">{{ worksheet.hashes.sha256 | dash }}</dd>
+      <dt>Hash value — SHA-1</dt><dd class="mono">{{ worksheet.hashes.sha1 | dash }}</dd>
+      <dt>Hash value — MD5</dt><dd class="mono">{{ worksheet.hashes.md5 | dash }}</dd>
+      <dt>Hash algorithm(s)</dt><dd>SHA-256 (primary), SHA-1, MD5</dd>
+      <dt>Producing device / tool</dt><dd>{{ worksheet.tool_name }} v{{ worksheet.tool_version }}</dd>
+      <dt>Produced at (IST)</dt><dd class="mono">{{ worksheet.produced_at_ist }}</dd>
+      <dt>Expert (examiner)</dt><dd>{{ meta.examiner.name | dash }}{% if meta.examiner.designation %}, {{ meta.examiner.designation }}{% endif %}</dd>
+    </dl>
+    <div class="sig-block">
+      <div class="field">Signature</div>
+      <div class="field">Name, designation &amp; qualification</div>
+      <div class="field">Date &amp; place</div>
+      <div class="field">Time (IST)</div>
+    </div>
+  </div>
+  <p class="footnote">Both Part A and Part B must be independently verified and signed by the responsible humans before this worksheet has any evidentiary standing. The operative provision is BSA 2023 §63 (in force 1 July 2024).</p>
+</section>
+
+{# ==================================================== ARTEFACT APPENDIX ==================== #}
+<section>
+  <h2>11 · Artefact hash appendix</h2>
+  <table>
+    <thead><tr><th style="width:40mm">Artefact</th><th>Reference / hash</th></tr></thead>
+    <tbody>
+      <tr><td>Sample APK (SHA-256)</td><td class="mono">{{ hashes.sha256 | dash }}</td></tr>
+      {% if case.network and case.network.flows %}<tr><td>Network flows captured</td><td>{{ case.network.flows | length }} flow(s)</td></tr>{% endif %}
+      <tr><td>Dynamic behaviour present</td><td>{{ 'yes' if case.behavior_present else 'no' }}</td></tr>
+      <tr><td>Report generated (UTC)</td><td class="mono">{{ times.utc }}</td></tr>
+    </tbody>
+  </table>
+</section>
+
+{# ==================================================== SIGNATURE / TAMPER-EVIDENCE ========== #}
+<section>
+  <h2>12 · Signature block (tamper-evidence only)</h2>
+  <div class="banner warn"><strong>{{ meta.cert_label }}</strong>{{ text.tamper_evidence_only }}</div>
+  <p class="footnote">Generated by {{ meta.tool_name }} v{{ meta.tool_version }} · schema {{ meta.rule_versions.get('behavior_schema','—') }} · {{ times.utc }} / {{ times.ist }}. This is machine-generated investigative triage output; it supports, and does not replace, human forensic judgement.</p>
+</section>

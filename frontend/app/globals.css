@@ -1,0 +1,298 @@
+@import "tailwindcss";
+
+/* =============================================================== design tokens
+   Forensic investigation console — light, editorial, confident. Earthy two-colour
+   system: TEAL (brand / structure / "safe") + TERRACOTTA (risk / attention),
+   over warm neutrals. Typography is large and deliberate — this is not a dense
+   SaaS dashboard; it reads like a case file. */
+:root {
+  /* Realistic, clean forensic UI — practical, professional, no AI feel */
+  --bg: #f7f6f1;
+  --panel: #ffffff;
+  --sunken: #f1efe7;
+  --line: #e4e0d5;
+  --line-strong: #d1ccbe;
+  --hover: #ece9e0;
+
+  --ink: #1a1d19;
+  --body: #30342c;
+  --muted: #656961;
+  --faint: #8f9387;
+
+  /* Clean professional teal */
+  --accent: #0f4c45;
+  --accent-strong: #0b3631;
+  --accent-soft: #15635a;
+  --accent-tint: #e3ebe9;
+
+  /* Subtle warm for accents only */
+  --clay: #b94a2e;
+  --clay-strong: #9c3c23;
+  --clay-tint: #f9e7e0;
+
+  /* severity ramp (earthy warm) */
+  --crit: #c04a26;
+  --crit-tint: #f8e6de;
+  --high: #cc6a2f;
+  --high-tint: #fae9da;
+  --med: #b0842a;
+  --med-tint: #f6eed4;
+  --low: #2f7d6b;
+  --low-tint: #dfeee9;
+  --inconc: #7a7d70;
+  --inconc-tint: #ecece4;
+
+  --shadow-sm: 0 1px 2px rgba(25, 28, 22, 0.05);
+  --shadow-md: 0 8px 24px -8px rgba(25, 28, 22, 0.12), 0 2px 6px rgba(25, 28, 22, 0.04);
+  --shadow-lg: 0 24px 60px -20px rgba(25, 28, 22, 0.18);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-panel: var(--panel);
+  --color-sunken: var(--sunken);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-hover: var(--hover);
+
+  --color-ink: var(--ink);
+  --color-body: var(--body);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-clay: var(--clay);
+
+  --color-crit: var(--crit);
+  --color-high: var(--high);
+  --color-med: var(--med);
+  --color-low: var(--low);
+  --color-inconc: var(--inconc);
+
+  --font-display: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-mono), ui-monospace, "SFMono-Regular", monospace;
+
+  --radius-lg: 18px;
+  --radius-md: 12px;
+}
+
+* {
+  border-color: var(--line);
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 2rem;
+  font-size: 16.5px;
+}
+
+/* Hide all browser default scrollbars — clean investigative interface */
+html, body {
+  scrollbar-width: none; /* Firefox */
+}
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none; /* Chrome/Safari */
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--body);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 1rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.font-display {
+  font-family: var(--font-display), system-ui, sans-serif;
+  letter-spacing: -0.025em;
+  font-feature-settings: "tnum" on;
+}
+.font-mono {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-feature-settings: "tnum" on;
+}
+
+/* Stronger, cleaner shapes */
+.rounded-3xl { border-radius: 22px; }
+.rounded-2xl { border-radius: 18px; }
+
+/* ---- structural atoms ------------------------------------------------------ */
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: var(--shadow-sm);
+}
+
+.eyebrow {
+  font-family: var(--font-mono), monospace;
+  font-size: 10.5px;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  color: var(--faint);
+  font-weight: 500;
+}
+
+.scroll-thin::-webkit-scrollbar {
+  height: 9px;
+  width: 9px;
+}
+.scroll-thin::-webkit-scrollbar-thumb {
+  background: var(--line-strong);
+  border-radius: 99px;
+}
+.scroll-thin::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.scroll-yellow {
+  /* Remove standard properties so Chrome doesn't fallback to OS scrollbars with arrows */
+}
+.scroll-yellow::-webkit-scrollbar {
+  height: 2px;
+  width: 2px;
+}
+.scroll-yellow::-webkit-scrollbar-button {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+.scroll-yellow::-webkit-scrollbar-corner,
+.scroll-yellow::-webkit-resizer {
+  display: none !important;
+}
+.scroll-yellow::-webkit-scrollbar-thumb {
+  background-color: #eab308 !important;
+  border-radius: 99px;
+}
+.scroll-yellow::-webkit-scrollbar-track,
+.scroll-yellow::-webkit-scrollbar-track-piece {
+  background: transparent !important;
+}
+
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2.5px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+details > summary {
+  list-style: none;
+}
+details > summary::-webkit-details-marker {
+  display: none;
+}
+
+/* ---- motion (kept minimal — no sweeping AI gradients) ---------------------- */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.rise {
+  animation: rise 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes pulse-ring {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--clay) 42%, transparent);
+  }
+  70% {
+    box-shadow: 0 0 0 10px transparent;
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+.pulse-dot {
+  animation: pulse-ring 2.6s ease-out infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.spin {
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes ring-fill {
+  from {
+    stroke-dashoffset: var(--circ);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.rise {
+  animation: rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.fade {
+  animation: fade 0.6s ease both;
+}
+
+@keyframes barflow {
+  0% {
+    background-position: 0 0;
+  }
+  100% {
+    background-position: 40px 0;
+  }
+}
+.barflow {
+  background-image: linear-gradient(
+    -45deg,
+    color-mix(in srgb, var(--accent) 82%, #fff) 25%,
+    var(--accent) 25%,
+    var(--accent) 50%,
+    color-mix(in srgb, var(--accent) 82%, #fff) 50%,
+    color-mix(in srgb, var(--accent) 82%, #fff) 75%,
+    var(--accent) 75%
+  );
+  background-size: 40px 40px;
+  animation: barflow 1s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-sweep::after,
+  .pulse-dot,
+  .spin,
+  .rise,
+  .fade,
+  .barflow {
+    animation: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}

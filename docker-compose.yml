@@ -1,0 +1,28 @@
+# Demo-tier compose. The live dynamic engine is NOT here — it runs on a segmented Linux/KVM
+# host (roadmap), never in this stack. This brings up the deterministic pipeline + UI + queue.
+services:
+  backend:
+    build: ./backend
+    working_dir: /app
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000
+    ports: ["8000:8000"]
+    env_file: [./backend/.env]
+    volumes:
+      - ./backend:/app
+      - ./backend/evidence:/app/evidence
+    depends_on: [redis]
+
+  redis:
+    image: redis:7-alpine
+    ports: ["6379:6379"]
+
+  frontend:
+    build: ./frontend
+    working_dir: /app
+    command: npm run dev
+    ports: ["3000:3000"]
+    environment:
+      - NEXT_PUBLIC_API_BASE=http://localhost:8000
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules

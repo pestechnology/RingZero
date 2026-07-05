@@ -1,0 +1,35 @@
+# Isolated STATIC-analysis worker for the calibration benchmark.
+#
+# Malware APKs are PARSED here with androguard — never executed (an APK is an Android binary; it
+# cannot run in this Linux container anyway). This container is the isolation boundary that keeps
+# malware bytes off the macOS host: on a Mac, Docker itself runs inside a lightweight Linux VM, so
+# "malware in this container" == "malware in a Linux VM, not on the Mac" — matching CLAUDE.md.
+#
+# DYNAMIC detonation is NOT done here and never will be — that stays on the dedicated, revertible,
+# network-segmented Linux VM. This image only reads bytes.
+#
+# Build context = repo ROOT:
+#   docker build -f docker/Dockerfile.static -t c2-static .
+FROM python:3.11-slim
+
+# androguard / yara-python / lxml / cryptography all ship manylinux wheels, so no compiler is needed.
+# libmagic1 backs androguard's file-type sniffing. Keep the image lean.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libmagic1 \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /work
+COPY docker/requirements-static.txt /tmp/requirements-static.txt
+RUN pip install --no-cache-dir -r /tmp/requirements-static.txt
+
+# Only what the static path needs. The dynamic engine (engine/) is intentionally NOT copied in.
+COPY backend/app     /work/backend/app
+COPY backend/scripts /work/backend/scripts
+
+ENV PYTHONPATH=/work/backend \
+    PYTHONUNBUFFERED=1
+WORKDIR /work/backend
+
+# No auto-run: the run wrapper passes the exact download+benchmark command. This default just proves
+# the image is healthy without touching a single sample.
+CMD ["python", "-c", "import androguard; print('c2-static ready — androguard', androguard.__version__)"]

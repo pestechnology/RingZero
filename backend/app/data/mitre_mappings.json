@@ -1,0 +1,49 @@
+{
+  "_comment": "Local curated subset of the MITRE ATT&CK for Mobile matrix. Source of truth for the deterministic mitre mapper (app/pipeline/mitre.py). A technique tag is an OBSERVATION, never a verdict. 'tactic' follows the ATT&CK Mobile kill chain; 'caveat' (optional) is surfaced verbatim as the first evidence line so honesty framing travels with the finding.",
+  "matrix": "MITRE ATT&CK for Mobile",
+  "attack_version": "v15 (curated subset)",
+  "tactic_order": [
+    "Initial Access",
+    "Execution",
+    "Persistence",
+    "Privilege Escalation",
+    "Defense Evasion",
+    "Credential Access",
+    "Discovery",
+    "Lateral Movement",
+    "Collection",
+    "Command and Control",
+    "Exfiltration",
+    "Impact"
+  ],
+  "aliases": {
+    "T1071": "T1437",
+    "T1071.001": "T1437.001"
+  },
+  "techniques": {
+    "T1437": {"name": "Application Layer Protocol", "tactic": "Command and Control"},
+    "T1437.001": {"name": "Application Layer Protocol: Web Protocols", "tactic": "Command and Control"},
+    "T1646": {"name": "Exfiltration Over C2 Channel", "tactic": "Exfiltration"},
+    "T1582": {"name": "SMS Control", "tactic": "Impact"},
+    "T1417": {"name": "Input Capture", "tactic": "Collection"},
+    "T1417.001": {"name": "Input Capture: Keylogging", "tactic": "Collection"},
+    "T1417.002": {"name": "Input Capture: GUI Input Capture", "tactic": "Credential Access"},
+    "T1430": {"name": "Location Tracking", "tactic": "Collection"},
+    "T1636": {"name": "Protected User Data", "tactic": "Collection"},
+    "T1636.001": {"name": "Protected User Data: Calendar Entries", "tactic": "Collection"},
+    "T1636.002": {"name": "Protected User Data: Call Log", "tactic": "Collection"},
+    "T1636.003": {"name": "Protected User Data: Contact List", "tactic": "Collection"},
+    "T1636.004": {"name": "Protected User Data: SMS Messages", "tactic": "Collection"},
+    "T1407": {"name": "Download New Code at Runtime", "tactic": "Defense Evasion"},
+    "T1481": {"name": "Web Service", "tactic": "Command and Control"},
+    "T1481.001": {"name": "Web Service: Dead Drop Resolver", "tactic": "Command and Control"},
+    "T1481.002": {"name": "Web Service: Bidirectional Communication", "tactic": "Command and Control"},
+    "T1481.003": {"name": "Web Service: One-Way Communication", "tactic": "Command and Control"},
+    "T1426": {"name": "System Information Discovery", "tactic": "Discovery"},
+    "T1422": {"name": "System Network Configuration Discovery", "tactic": "Discovery"},
+    "T1633": {"name": "Virtualization/Sandbox Evasion", "tactic": "Defense Evasion", "caveat": "evasion indicator, not automatic malice — banking/DRM/anti-cheat apps legitimately harden against instrumentation"},
+    "T1633.001": {"name": "Virtualization/Sandbox Evasion: System Checks", "tactic": "Defense Evasion", "caveat": "evasion indicator, not automatic malice — banking/DRM/anti-cheat apps legitimately harden against instrumentation"},
+    "T1626": {"name": "Abuse Elevation Control Mechanism", "tactic": "Privilege Escalation"},
+    "T1626.001": {"name": "Abuse Elevation Control Mechanism: Device Administrator Permissions", "tactic": "Privilege Escalation"}
+  }
+}

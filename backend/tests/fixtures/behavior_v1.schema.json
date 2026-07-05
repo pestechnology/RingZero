@@ -1,0 +1,483 @@
+{
+  "$defs": {
+    "BehaviorArtifacts": {
+      "properties": {
+        "pcap": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pcap"
+        },
+        "http_flows": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Http Flows"
+        },
+        "mitm_flows": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Mitm Flows"
+        },
+        "logcat": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Logcat"
+        },
+        "screenshots": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Screenshots",
+          "type": "array"
+        },
+        "dumps": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Dumps",
+          "type": "array"
+        }
+      },
+      "title": "BehaviorArtifacts",
+      "type": "object"
+    },
+    "BehaviorEvent": {
+      "properties": {
+        "seq": {
+          "title": "Seq",
+          "type": "integer"
+        },
+        "ts": {
+          "title": "Ts",
+          "type": "number"
+        },
+        "rel_ts": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rel Ts"
+        },
+        "source": {
+          "$ref": "#/$defs/EventSource"
+        },
+        "category": {
+          "$ref": "#/$defs/EventCategory"
+        },
+        "api": {
+          "default": "",
+          "title": "Api",
+          "type": "string"
+        },
+        "summary": {
+          "default": "",
+          "title": "Summary",
+          "type": "string"
+        },
+        "args": {
+          "additionalProperties": true,
+          "title": "Args",
+          "type": "object"
+        },
+        "net": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/NetInfo"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "attack_hint": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Attack Hint",
+          "type": "array"
+        },
+        "severity_hint": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Severity Hint"
+        },
+        "pid": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pid"
+        },
+        "evidence_ref": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Evidence Ref"
+        }
+      },
+      "required": [
+        "seq",
+        "ts",
+        "source",
+        "category"
+      ],
+      "title": "BehaviorEvent",
+      "type": "object"
+    },
+    "EventCategory": {
+      "enum": [
+        "network",
+        "dns",
+        "tls",
+        "sms_send",
+        "device_id",
+        "provider_read",
+        "code_load",
+        "crypto",
+        "file_write",
+        "process",
+        "recon",
+        "permission",
+        "stimulus",
+        "lifecycle",
+        "crash"
+      ],
+      "title": "EventCategory",
+      "type": "string"
+    },
+    "EventSource": {
+      "enum": [
+        "frida",
+        "logcat",
+        "network",
+        "stimulus",
+        "lifecycle"
+      ],
+      "title": "EventSource",
+      "type": "string"
+    },
+    "HttpInfo": {
+      "properties": {
+        "method": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Method"
+        },
+        "status": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Status"
+        },
+        "uri": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Uri"
+        },
+        "user_agent": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "User Agent"
+        },
+        "req_len": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Req Len"
+        },
+        "resp_len": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Resp Len"
+        }
+      },
+      "title": "HttpInfo",
+      "type": "object"
+    },
+    "NetInfo": {
+      "properties": {
+        "host": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Host"
+        },
+        "dst_ip": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Dst Ip"
+        },
+        "dst_port": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Dst Port"
+        },
+        "sni": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sni"
+        },
+        "decrypted": {
+          "default": false,
+          "title": "Decrypted",
+          "type": "boolean"
+        },
+        "http": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/HttpInfo"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "title": "NetInfo",
+      "type": "object"
+    },
+    "RunMeta": {
+      "properties": {
+        "started_at": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Started At"
+        },
+        "backend": {
+          "default": "native_hvf",
+          "title": "Backend",
+          "type": "string"
+        },
+        "api_level": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Api Level"
+        },
+        "abi": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Abi"
+        },
+        "egress_policy": {
+          "default": "OFFLINE_SINKHOLE",
+          "title": "Egress Policy",
+          "type": "string"
+        },
+        "analysis_window_sec": {
+          "default": 120,
+          "title": "Analysis Window Sec",
+          "type": "integer"
+        },
+        "coverage": {
+          "default": 0.0,
+          "title": "Coverage",
+          "type": "number"
+        },
+        "dynamic_confidence": {
+          "default": 0.0,
+          "title": "Dynamic Confidence",
+          "type": "number"
+        },
+        "activities_exercised": {
+          "default": 0,
+          "title": "Activities Exercised",
+          "type": "integer"
+        },
+        "sensitive_apis_reached": {
+          "default": 0,
+          "title": "Sensitive Apis Reached",
+          "type": "integer"
+        },
+        "emulator_detection_fired": {
+          "default": false,
+          "title": "Emulator Detection Fired",
+          "type": "boolean"
+        },
+        "degradations": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Degradations",
+          "type": "array"
+        }
+      },
+      "title": "RunMeta",
+      "type": "object"
+    }
+  },
+  "description": "The dynamic engine's normalized output \u2014 the frozen v1 contract.",
+  "properties": {
+    "schema_version": {
+      "default": "behavior.v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "sample_id": {
+      "title": "Sample Id",
+      "type": "string"
+    },
+    "package": {
+      "default": "",
+      "title": "Package",
+      "type": "string"
+    },
+    "run": {
+      "$ref": "#/$defs/RunMeta"
+    },
+    "events": {
+      "items": {
+        "$ref": "#/$defs/BehaviorEvent"
+      },
+      "title": "Events",
+      "type": "array"
+    },
+    "artifacts": {
+      "$ref": "#/$defs/BehaviorArtifacts"
+    }
+  },
+  "required": [
+    "sample_id"
+  ],
+  "title": "BehaviorReport",
+  "type": "object"
+}

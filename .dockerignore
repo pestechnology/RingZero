@@ -1,0 +1,19 @@
+# Keep the Docker build context tiny + malware-free. WITHOUT this, `docker build .` would ship the
+# 6.3 GB AndroZoo CSV and node_modules to the daemon and would try to bake malware into the image.
+backend/.venv/
+backend/latest.csv
+backend/latest.csv.gz
+**/latest.csv
+backend/samples/
+backend/evidence/
+backend/data/
+backend/cidecode.db*
+**/__pycache__/
+**/*.pyc
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+.git/
+.claude/
+docs/
+*.log

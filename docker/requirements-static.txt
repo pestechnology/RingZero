@@ -1,0 +1,12 @@
+# Minimal deps for the STATIC-analysis container — static only (androguard PARSES bytes, never runs
+# them). Deliberately NO weasyprint/fastapi/scapy: the report/API/pcap paths aren't exercised here,
+# and weasyprint drags in heavy Pango/Cairo system libs we don't need for a static benchmark.
+androguard>=4.1.2
+yara-python>=4.5.1
+lxml>=5.0
+publicsuffix2>=2.20191221
+pydantic>=2.9
+pydantic-settings>=2.6
+loguru>=0.7
+duckdb>=1.1
+httpx>=0.27

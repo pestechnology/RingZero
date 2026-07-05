@@ -1,0 +1,26 @@
+{
+  "schema_version": "behavior.v1",
+  "sample_id": "sha256:evasive_detect_exit",
+  "package": "com.evasive.banker",
+  "run": {
+    "started_at": "2026-07-03T02:30:00Z",
+    "backend": "native_hvf",
+    "api_level": 30,
+    "abi": "arm64-v8a",
+    "egress_policy": "OFFLINE_SINKHOLE",
+    "analysis_window_sec": 120,
+    "coverage": 0.08,
+    "dynamic_confidence": 0.2,
+    "activities_exercised": 1,
+    "sensitive_apis_reached": 0,
+    "emulator_detection_fired": true,
+    "degradations": ["possible_sandbox_evasion"]
+  },
+  "events": [
+    {"seq": 1, "ts": 1751509800.0, "rel_ts": 0.1, "source": "lifecycle", "category": "lifecycle", "api": "onCreate", "summary": "app started"},
+    {"seq": 2, "ts": 1751509800.4, "rel_ts": 0.5, "source": "frida", "category": "lifecycle", "api": "SystemProperties.get", "summary": "checked ro.kernel.qemu (emulator probe)", "args": {"key": "ro.kernel.qemu"}, "attack_hint": ["T1633"]},
+    {"seq": 3, "ts": 1751509800.6, "rel_ts": 0.7, "source": "frida", "category": "lifecycle", "api": "File.exists", "summary": "checked /dev/qemu_pipe (emulator probe)", "args": {"path": "/dev/qemu_pipe"}, "attack_hint": ["T1633"]},
+    {"seq": 4, "ts": 1751509801.0, "rel_ts": 1.1, "source": "lifecycle", "category": "crash", "api": "System.exit", "summary": "app exited immediately after emulator checks (detect-then-exit)", "attack_hint": ["T1633"]}
+  ],
+  "artifacts": {"pcap": "raw.pcap"}
+}

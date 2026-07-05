@@ -1,0 +1,47 @@
+{
+  "_comment": "Static anti-analysis / evasion markers. Presence is an EVASION INDICATOR (ATT&CK T1633-adjacent), never automatic malice — banking, DRM and anti-cheat apps legitimately harden against instrumentation. Markers are matched case-insensitively (already lower-cased) as substrings against the DEX string pool, native-library strings and text assets. Markers are kept SPECIFIC (full paths / distinctive tokens) so a notes app that merely references a common word is not flagged; over-broad tokens (bare 'frida', 'getPackageInfo', 'crc32', 'addView') are deliberately excluded.",
+  "_schema": "categories: {name -> [ {marker, label} ]}. `marker` lower-cased substring; `label` surfaced into StaticResult.anti_analysis.",
+  "categories": {
+    "emulator": [
+      {"marker": "ro.kernel.qemu", "label": "reads ro.kernel.qemu (QEMU/emulator probe)"},
+      {"marker": "qemu_pipe", "label": "checks for qemu_pipe (emulator)"},
+      {"marker": "/dev/socket/qemud", "label": "checks qemud socket (emulator)"},
+      {"marker": "/dev/qemu_pipe", "label": "checks qemu pipe device (emulator)"},
+      {"marker": "goldfish", "label": "checks goldfish kernel (Android emulator)"},
+      {"marker": "ranchu", "label": "checks ranchu device (Android emulator)"},
+      {"marker": "generic_x86", "label": "checks generic_x86 build (emulator fingerprint)"},
+      {"marker": "vbox86", "label": "checks vbox86 (Genymotion/VirtualBox emulator)"},
+      {"marker": "genymotion", "label": "checks for Genymotion emulator"},
+      {"marker": "sdk_gphone", "label": "checks sdk_gphone build (emulator image)"},
+      {"marker": "ro.hardware.audio.primary.goldfish", "label": "emulator audio HAL probe"}
+    ],
+    "root": [
+      {"marker": "/system/bin/su", "label": "probes /system/bin/su (root check)"},
+      {"marker": "/system/xbin/su", "label": "probes /system/xbin/su (root check)"},
+      {"marker": "/sbin/su", "label": "probes /sbin/su (root check)"},
+      {"marker": "/su/bin/su", "label": "probes /su/bin/su (Magisk-style root check)"},
+      {"marker": "superuser.apk", "label": "checks for Superuser.apk (root check)"},
+      {"marker": "com.noshufou.android.su", "label": "checks Superuser package (root)"},
+      {"marker": "eu.chainfire.supersu", "label": "checks SuperSU package (root)"},
+      {"marker": "com.topjohnwu.magisk", "label": "checks Magisk package (root)"},
+      {"marker": "com.thirdparty.superuser", "label": "checks Superuser package (root)"},
+      {"marker": "rootbeer", "label": "uses the RootBeer root-detection library"},
+      {"marker": "test-keys", "label": "checks for test-keys build (custom ROM / root)"}
+    ],
+    "anti_debug": [
+      {"marker": "isdebuggerconnected", "label": "Debug.isDebuggerConnected() anti-debug"},
+      {"marker": "tracerpid", "label": "reads TracerPid from /proc (anti-debug)"},
+      {"marker": "android_server", "label": "checks for a JDWP/debug server (anti-debug)"}
+    ],
+    "anti_instrumentation": [
+      {"marker": "frida-server", "label": "checks for frida-server (Frida detection)"},
+      {"marker": "frida-gadget", "label": "checks for frida-gadget (Frida detection)"},
+      {"marker": "re.frida.server", "label": "checks re.frida.server (Frida detection)"},
+      {"marker": "libfrida", "label": "checks for libfrida (Frida detection)"},
+      {"marker": "gum-js-loop", "label": "checks gum-js-loop thread (Frida detection)"},
+      {"marker": "de.robv.android.xposed", "label": "checks Xposed framework (hooking detection)"},
+      {"marker": "xposedbridge", "label": "checks XposedBridge (hooking detection)"},
+      {"marker": "libriru", "label": "checks Riru (Zygote injection detection)"}
+    ]
+  }
+}

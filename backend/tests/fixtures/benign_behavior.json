@@ -1,0 +1,27 @@
+{
+  "schema_version": "behavior.v1",
+  "sample_id": "sha256:benign_fintech",
+  "package": "com.acme.fintech",
+  "run": {
+    "started_at": "2026-07-03T02:10:00Z",
+    "backend": "native_hvf",
+    "api_level": 30,
+    "abi": "arm64-v8a",
+    "egress_policy": "OFFLINE_SINKHOLE",
+    "analysis_window_sec": 120,
+    "coverage": 0.66,
+    "dynamic_confidence": 0.7,
+    "activities_exercised": 6,
+    "sensitive_apis_reached": 1,
+    "emulator_detection_fired": false,
+    "degradations": []
+  },
+  "events": [
+    {"seq": 1, "ts": 1751508600.0, "rel_ts": 0.1, "source": "lifecycle", "category": "lifecycle", "api": "onCreate", "summary": "app started"},
+    {"seq": 2, "ts": 1751508601.0, "rel_ts": 1.0, "source": "frida", "category": "network", "api": "okhttp3.Request", "summary": "analytics telemetry ping", "net": {"host": "app-measurement.com", "dst_ip": "142.250.190.1", "dst_port": 443, "sni": "app-measurement.com", "decrypted": true, "http": {"method": "POST", "uri": "/a", "req_len": 320}}},
+    {"seq": 3, "ts": 1751508602.0, "rel_ts": 2.0, "source": "frida", "category": "network", "api": "okhttp3.Request", "summary": "remote config fetch", "net": {"host": "acme.firebaseio.com", "dst_ip": "35.201.97.85", "dst_port": 443, "sni": "acme.firebaseio.com", "decrypted": true, "http": {"method": "GET", "uri": "/config.json", "req_len": 180, "resp_len": 900}}},
+    {"seq": 4, "ts": 1751508603.0, "rel_ts": 3.0, "source": "frida", "category": "network", "api": "okhttp3.Request", "summary": "KYC provider (user-initiated)", "net": {"host": "api.karza.in", "dst_ip": "13.234.20.5", "dst_port": 443, "sni": "api.karza.in", "decrypted": true, "http": {"method": "POST", "uri": "/v2/kyc/verify", "req_len": 640}}},
+    {"seq": 5, "ts": 1751508604.0, "rel_ts": 4.0, "source": "frida", "category": "network", "api": "okhttp3.Request", "summary": "CDN asset", "net": {"host": "d111abc.cloudfront.net", "dst_ip": "13.32.1.2", "dst_port": 443, "sni": "d111abc.cloudfront.net", "decrypted": true, "http": {"method": "GET", "uri": "/img/logo.png"}}}
+  ],
+  "artifacts": {"pcap": "raw.pcap"}
+}

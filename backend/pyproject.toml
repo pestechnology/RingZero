@@ -1,0 +1,24 @@
+[project]
+name = "cidecode-backend"
+version = "0.0.1"
+description = "APK Threat Analysis Platform with C2 Detection — backend"
+requires-python = ">=3.11,<3.12"
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+extend-exclude = [".venv", "evidence", "tests/samples", "app/data"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["E501"]  # line length handled by formatter; long strings in rules are fine
+
+[tool.ruff.lint.flake8-bugbear]
+# FastAPI dependency defaults (File/Form/Depends/...) are the required idiom, not B008 bugs.
+extend-immutable-calls = ["fastapi.File", "fastapi.Form", "fastapi.Depends", "fastapi.Query", "fastapi.Body", "fastapi.Path", "fastapi.Header"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q --strict-markers"
+filterwarnings = ["ignore::DeprecationWarning"]

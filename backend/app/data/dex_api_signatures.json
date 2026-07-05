@@ -1,0 +1,42 @@
+{
+  "_comment": "Curated, HIGH-SIGNAL, SPECIFIC Android/Java API references detected in the DEX string pool (which stores type descriptors like 'Ljavax/crypto/Cipher;' and method/field names as strings) and in native-library strings. A reference is a CAPABILITY observation for the examiner — never proof of use, never a verdict. Markers are kept SPECIFIC to avoid false positives: ubiquitous tokens (Cipher, MessageDigest, Runtime, addView, getPackageInfo, loadLibrary, AccessibilityServiceInfo) are excluded because they appear in most benign apps. AccessibilityService/DeviceAdmin abuse is instead detected precisely via the requested PERMISSIONS (dangerous_combos), not brittle string matching.",
+  "_schema": "categories: {name -> [ {marker, label} ]}. `marker` lower-cased substring; `label` surfaced into StaticResult.suspicious_apis.",
+  "categories": {
+    "runtime_code_loading": [
+      {"marker": "dalvik/system/dexclassloader", "label": "loads a secondary DEX at runtime (DexClassLoader)"},
+      {"marker": "dalvik/system/inmemorydexclassloader", "label": "loads DEX from memory (InMemoryDexClassLoader)"},
+      {"marker": "dalvik/system/dexfile", "label": "opens raw DEX at runtime (DexFile)"}
+    ],
+    "reflection_tampering": [
+      {"marker": "getdeclaredmethod", "label": "reflection: getDeclaredMethod (hidden/private call)"},
+      {"marker": "setaccessible", "label": "reflection: setAccessible (bypasses access control)"}
+    ],
+    "native_exec": [
+      {"marker": "java/lang/processbuilder", "label": "spawns processes (ProcessBuilder)"},
+      {"marker": "/system/bin/sh", "label": "invokes a shell (/system/bin/sh)"},
+      {"marker": "-c \"", "label": "shell command invocation"}
+    ],
+    "device_identity": [
+      {"marker": "getdeviceid", "label": "reads IMEI / device id (getDeviceId)"},
+      {"marker": "getimei", "label": "reads IMEI (getImei)"},
+      {"marker": "getsubscriberid", "label": "reads IMSI (getSubscriberId)"},
+      {"marker": "getsimserialnumber", "label": "reads SIM serial (getSimSerialNumber)"},
+      {"marker": "getline1number", "label": "reads phone number (getLine1Number)"}
+    ],
+    "sensitive_data": [
+      {"marker": "content://sms", "label": "reads the SMS content provider"},
+      {"marker": "content://mms", "label": "reads the MMS content provider"},
+      {"marker": "content://com.android.contacts", "label": "reads the contacts content provider"},
+      {"marker": "content://call_log", "label": "reads the call-log content provider"},
+      {"marker": "sendtextmessage", "label": "sends SMS programmatically (sendTextMessage)"},
+      {"marker": "sendmultiparttextmessage", "label": "sends multipart SMS"},
+      {"marker": "abortbroadcast", "label": "aborts broadcasts (silent SMS interception)"}
+    ],
+    "device_control": [
+      {"marker": "type_application_overlay", "label": "draws a system overlay (tapjacking / phishing surface)"},
+      {"marker": "type_system_overlay", "label": "draws a system overlay (tapjacking / phishing surface)"},
+      {"marker": "reset_password", "label": "device-admin password reset (DevicePolicyManager)"},
+      {"marker": "lock_now", "label": "device-admin lock (DevicePolicyManager)"}
+    ]
+  }
+}

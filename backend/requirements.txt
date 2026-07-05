@@ -1,0 +1,56 @@
+# Python 3.11 ONLY (androguard/yara/scapy wheels lag on 3.14 — see CLAUDE.md).
+# Deterministic pipeline + API + report. SQLCipher deferred to hardened-tier (demo uses sqlite).
+
+# --- API / models ---
+fastapi>=0.115
+uvicorn[standard]>=0.32
+sqlmodel>=0.0.22
+pydantic>=2.9
+pydantic-settings>=2.6
+python-multipart>=0.0.12
+
+# --- static analysis ---
+androguard>=4.1.2
+yara-python>=4.5.1
+
+# --- network / pcap ---
+scapy>=2.6.0
+
+# --- dynamic engine (live emulator + Frida) ---
+# frida-python and the frida-server pushed to the guest MUST match MAJOR versions (17<->17), else
+# ProtocolError. frida 17.x is fine — the `frida -f` CLI captures the Java hooks (net_urls etc.) live.
+# OPEN ISSUE: the engine's hand-rolled frida-python spawn/attach (backends.attach_frida) does NOT deliver
+# hook events the way the frida-tools CLI does — fix is to drive frida via frida-tools machinery (or shell
+# out to `frida -f`). Do NOT downgrade to 16.5.9 (that was a wrong turn from an unreliable probe).
+#   frida-server: curl -L github.com/frida/frida/releases/download/17.15.3/frida-server-17.15.3-android-arm64.xz | unxz
+frida==17.15.3
+
+# --- correlation / scoring helpers ---
+publicsuffix2>=2.20191221          # eTLD+1 for DGA / CDN suppression
+
+# --- report ---
+weasyprint>=63.0                    # native deps (pango/cairo/gdk-pixbuf) already present
+jinja2>=3.1
+cryptography>=43.0                  # cert parsing + self-signed demo PDF cert
+
+# --- jobs (optional at demo-tier; orchestrator can run in-process) ---
+arq>=0.26
+redis>=5.2
+
+# --- enrichment (offline-first; DB/keys supplied by deployer, not bundled) ---
+# geoip2 / maxminddb intentionally omitted — license-clean ASN source is a deploy-time concern
+
+# --- AI edge (optional; edges-only, OFF by default via AI_ENABLED) ---
+openai>=1.40                        # OpenAI (gpt-4o etc), called directly — narration + VLM operator edge (vision)
+
+# --- dev / test / lint ---
+httpx>=0.27
+pytest>=8.3
+pytest-asyncio>=0.24
+pytest-timeout>=2.3
+jsonschema>=4.23
+ruff>=0.7
+
+# --- calibration tooling (scripts/androzoo_curate.py; optional) ---
+duckdb>=1.1                          # query the multi-GB AndroZoo CSV out-of-core (NOT pandas)
+# (openai already pinned above at >=1.40 for the dynamic-engine narration/VLM edge; sa2.0 ai_summarizer reuses it)

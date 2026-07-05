@@ -1,0 +1,24 @@
+{
+  "schema_version": "behavior.v1",
+  "sample_id": "sha256:dormant_sample",
+  "package": "com.unknown.dormant",
+  "run": {
+    "started_at": "2026-07-03T02:20:00Z",
+    "backend": "native_hvf",
+    "api_level": 30,
+    "abi": "arm64-v8a",
+    "egress_policy": "OFFLINE_SINKHOLE",
+    "analysis_window_sec": 120,
+    "coverage": 0.05,
+    "dynamic_confidence": 0.1,
+    "activities_exercised": 1,
+    "sensitive_apis_reached": 0,
+    "emulator_detection_fired": false,
+    "degradations": ["low_coverage"]
+  },
+  "events": [
+    {"seq": 1, "ts": 1751509200.0, "rel_ts": 0.1, "source": "lifecycle", "category": "lifecycle", "api": "onCreate", "summary": "app started"},
+    {"seq": 2, "ts": 1751509201.0, "rel_ts": 1.0, "source": "stimulus", "category": "stimulus", "api": "monkey.tap", "summary": "robot user tapped; splash screen only, no further UI reached"}
+  ],
+  "artifacts": {"pcap": "raw.pcap"}
+}

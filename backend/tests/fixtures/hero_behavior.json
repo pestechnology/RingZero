@@ -1,0 +1,31 @@
+{
+  "schema_version": "behavior.v1",
+  "sample_id": "sha256:hero_rupeequick",
+  "package": "com.rupeequick.loan",
+  "run": {
+    "started_at": "2026-07-03T02:00:00Z",
+    "backend": "native_hvf",
+    "api_level": 30,
+    "abi": "arm64-v8a",
+    "egress_policy": "OFFLINE_SINKHOLE",
+    "analysis_window_sec": 120,
+    "coverage": 0.72,
+    "dynamic_confidence": 0.8,
+    "activities_exercised": 4,
+    "sensitive_apis_reached": 5,
+    "emulator_detection_fired": false,
+    "degradations": []
+  },
+  "events": [
+    {"seq": 1, "ts": 1751508000.0, "rel_ts": 0.1, "source": "lifecycle", "category": "lifecycle", "api": "onCreate", "summary": "app started"},
+    {"seq": 2, "ts": 1751508001.2, "rel_ts": 1.3, "source": "frida", "category": "provider_read", "api": "ContentResolver.query", "summary": "read contacts via content provider", "args": {"uri": "content://com.android.contacts"}, "attack_hint": ["T1636.003"]},
+    {"seq": 3, "ts": 1751508001.8, "rel_ts": 1.9, "source": "frida", "category": "provider_read", "api": "ContentResolver.query", "summary": "read SMS inbox via content provider", "args": {"uri": "content://sms/inbox"}, "attack_hint": ["T1636.004"]},
+    {"seq": 4, "ts": 1751508002.1, "rel_ts": 2.2, "source": "frida", "category": "device_id", "api": "TelephonyManager.getImei", "summary": "read IMEI", "attack_hint": ["T1426"]},
+    {"seq": 5, "ts": 1751508003.0, "rel_ts": 3.1, "source": "frida", "category": "network", "api": "SSL_write", "summary": "POST harvested contacts+SMS to a direct IP (no DNS)", "args": {"body_preview": "contacts=[...]&sms=[...]&imei=..."}, "net": {"host": null, "dst_ip": "45.147.230.10", "dst_port": 443, "sni": null, "decrypted": true, "http": {"method": "POST", "uri": "/gate.php", "req_len": 4096}}, "attack_hint": ["T1071", "T1646"]},
+    {"seq": 6, "ts": 1751508004.0, "rel_ts": 4.1, "source": "frida", "category": "network", "api": "SSL_write", "summary": "exfil document to Telegram bot", "args": {"bot_token": "1234567890:AA_redacted", "chat_id": "777001"}, "net": {"host": "api.telegram.org", "dst_ip": "149.154.167.220", "dst_port": 443, "sni": "api.telegram.org", "decrypted": true, "http": {"method": "POST", "uri": "/bot1234567890:AA_redacted/sendDocument", "req_len": 5120}}, "attack_hint": ["T1481", "T1646"]},
+    {"seq": 7, "ts": 1751508034.0, "rel_ts": 34.1, "source": "frida", "category": "network", "api": "SSL_write", "summary": "beacon check-in", "net": {"host": null, "dst_ip": "45.147.230.10", "dst_port": 443, "sni": null, "decrypted": true, "http": {"method": "GET", "uri": "/checkin", "req_len": 120}}},
+    {"seq": 8, "ts": 1751508064.0, "rel_ts": 64.1, "source": "frida", "category": "network", "api": "SSL_write", "summary": "beacon check-in", "net": {"host": null, "dst_ip": "45.147.230.10", "dst_port": 443, "sni": null, "decrypted": true, "http": {"method": "GET", "uri": "/checkin", "req_len": 120}}},
+    {"seq": 9, "ts": 1751508094.0, "rel_ts": 94.1, "source": "frida", "category": "network", "api": "SSL_write", "summary": "beacon check-in", "net": {"host": null, "dst_ip": "45.147.230.10", "dst_port": 443, "sni": null, "decrypted": true, "http": {"method": "GET", "uri": "/checkin", "req_len": 120}}}
+  ],
+  "artifacts": {"pcap": "raw.pcap", "logcat": "logcat.txt"}
+}
